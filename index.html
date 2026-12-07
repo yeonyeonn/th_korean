@@ -156,6 +156,13 @@ details.rx .rx-q{grid-template-columns:26px 1fr auto}
 .slot{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
 select.name{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat}
 .name:focus{outline:none;border-color:var(--omr)}
+.q.memo-q{font-size:1.15rem;text-wrap:pretty}
+.memo{width:100%;box-sizing:border-box;min-height:170px;resize:vertical;font:1rem/1.6 var(--body);color:var(--ink);background:var(--card);border:1.5px solid var(--rule);border-radius:6px;padding:12px 14px}
+.memo:focus{outline:none;border-color:var(--omr)}
+.count{margin:-12px 0 0;text-align:right;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.memo-box{border:1.5px dashed var(--rule);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.memo-box b{font-size:.8rem;color:var(--muted)}
+.memo-box p{margin:0;white-space:pre-wrap}
 .consent{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:start;font-size:.85rem;color:var(--muted);cursor:pointer}
 .consent input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--omr)}
 .who{margin:0 0 2px;color:var(--omr);font-weight:600;font-size:.9rem}
@@ -330,6 +337,7 @@ function start(){
 }
 
 function begin(){
+  memoText='';
   selected=new Set(AREAS.map(a=>a.key));
   queue=AREAS.flatMap(a=>a.items); idx=0; answers={};
   attemptId=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -356,7 +364,23 @@ function answer(a){
   answers[queue[idx].id]=a;
   if(MODE==='instant' && a==='O') solution(); else next();
 }
-function next(){ if(idx<queue.length-1){idx++;question();} else result(); }
+function next(){ if(idx<queue.length-1){idx++;question();} else memo(); }
+
+let memoText='';
+function memo(){
+  screen='m'; barWrap.hidden=false; progress(queue.length);
+  paint(`
+    <div><div class="qmeta"><span class="qtag">마지막</span></div>
+      <p class="q memo-q">국어 공부하면서 고민되는 점을 자유롭게 적어 주세요.</p></div>
+    <textarea class="memo" id="memo" maxlength="500" aria-label="종합 고민" placeholder="예: 비문학은 괜찮은데, 문학 선지에서 두 개 중에 고민하다 자꾸 틀려요.">${esc(memoText)}</textarea>
+    <p class="count" id="cnt"></p>
+    <button class="primary" id="nx">결과 보기</button>
+    <div class="nav"><button class="link" id="back">이전</button></div>`, '마지막 질문', false);
+  const ta=document.getElementById('memo'), cnt=document.getElementById('cnt');
+  const upd=()=>{ cnt.textContent=`${ta.value.length} / 500`; }; ta.oninput=upd; upd();
+  document.getElementById('nx').onclick=()=>{ memoText=ta.value.trim(); result(); };
+  document.getElementById('back').onclick=()=>{ memoText=ta.value; idx=queue.length-1; question(); };
+}
 
 function solution(){
   screen='s';
@@ -384,15 +408,16 @@ function result(){
   paint(`
     <div><p class="who">${esc(who)}</p><h2>${totalO?`체크한 고민 ${totalO}개`:'체크한 고민이 없어요'}</h2></div>
     ${SHEET_URL?'<p class="save" id="save"></p>':''}
+    ${memoText?`<div class="memo-box"><b>내가 쓴 고민</b><p>${esc(memoText)}</p></div>`:''}
     <div class="score">${areas.map(a=>{const n=picked(a).length;return `<div style="${cv(a)}"><b>${a.name}</b><span><em>${n}</em> / ${a.items.length}</span></div>`}).join('')}</div>
     ${areas.filter(a=>picked(a).length).map(a=>`<div class="sec" style="${cv(a)}"><h3>${a.name}</h3>${picked(a).map(item).join('')}</div>`).join('')}
-    <div class="btns"><button class="secondary" id="copy" ${totalO?'':'disabled'}>결과 복사</button><button class="primary" id="again">다시 풀기</button></div>
+    <div class="btns"><button class="secondary" id="copy" ${totalO||memoText?'':'disabled'}>결과 복사</button><button class="primary" id="again">다시 풀기</button></div>
     <p class="toast" id="toast"></p>
     <div id="copyFallback"></div>`, '진단 결과', false);
   document.getElementById('again').onclick=()=>{answers={};begin();};
   document.getElementById('copy').onclick=()=>{
     const txt=`[이태형T 국어 O/X 결과] ${who}\n`+areas.map(a=>{const p=picked(a);
-      return `\n■ ${a.name} (${p.length}/${a.items.length})`+(p.length?'\n'+p.map(it=>`${it.no}. ${it.q}\n ▶ ${it.key}\n`+it.sol.map(s=>' - '+s).join('\n')).join('\n'):'\n 해당 없음');}).join('\n');
+      return `\n■ ${a.name} (${p.length}/${a.items.length})`+(p.length?'\n'+p.map(it=>`${it.no}. ${it.q}\n ▶ ${it.key}\n`+it.sol.map(s=>' - '+s).join('\n')).join('\n'):'\n 해당 없음');}).join('\n')+(memoText?`\n\n■ 종합 고민\n${memoText}`:'');
     const toast=document.getElementById('toast');
     const fallback=()=>{const box=document.getElementById('copyFallback');
       box.innerHTML='<textarea class="copybox" id="copyText" aria-label="복사할 결과"></textarea>';
@@ -402,7 +427,7 @@ function result(){
   };
   if(SHEET_URL){
     const counts={}; areas.forEach(a=>counts[a.name]=picked(a).length);
-    save({id:attemptId, mode:MODE, name:student.name, academy:student.academy, slot, areas:areas.map(a=>a.name), counts, total:totalO,
+    save({id:attemptId, mode:MODE, name:student.name, academy:student.academy, slot, memo:memoText, areas:areas.map(a=>a.name), counts, total:totalO,
       answers:AREAS.flatMap(a=>a.items).map(it=>({label:it.label, q:it.q, key:it.key, a:answers[it.id]||''}))});
   }
 }
