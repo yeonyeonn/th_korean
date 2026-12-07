@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<base target="_top">
+<title>이태형T 국어 진단 결과</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+
+/* Layout: 상단 필터 바 → 숫자 4개 → (문항 순위 | 영역 평균) → 학생 목록, 학생을 누르면 오른쪽 상세 패널 */
+:root{
+  --paper:#f2f5f3; --card:#ffffff; --ink:#18261f; --muted:#5f6d66; --faint:#8a968f;
+  --omr:#1f7a4d; --omr-soft:#e3f1e9; --rule:#dbe6df; --track:#e9eeeb; --hot:#f3dcc4;
+  --c-read:#4d6b8c; --c-read-soft:#edf1f6; --c-lit:#94596f; --c-lit-soft:#f6ecf0; --c-exam:#8a7346; --c-exam-soft:#f4efe4;
+  --display:"Gowun Batang","Noto Serif KR",serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0f1411; --card:#18201b; --ink:#e4ece7; --muted:#97a69e; --faint:#6f7d76;
+  --omr:#5fd49a; --omr-soft:#173226; --rule:#2a3a31; --track:#24302a; --hot:#4a3420;
+  --c-read:#a3b8cf; --c-read-soft:#1d252f; --c-lit:#d4a3b6; --c-lit-soft:#2e2127; --c-exam:#cfba8c; --c-exam-soft:#2b261b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0f1411; --card:#18201b; --ink:#e4ece7; --muted:#97a69e; --faint:#6f7d76;
+  --omr:#5fd49a; --omr-soft:#173226; --rule:#2a3a31; --track:#24302a; --hot:#4a3420;
+  --c-read:#a3b8cf; --c-read-soft:#1d252f; --c-lit:#d4a3b6; --c-lit-soft:#2e2127; --c-exam:#cfba8c; --c-exam-soft:#2b261b; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--body);word-break:keep-all;overflow-wrap:break-word;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+button,select,input{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-size:1.45rem;font-weight:700;line-height:1.2}
+.brand span{color:var(--omr)}
+.sub{color:var(--muted);font-size:.85rem}
+.demo{background:var(--hot);color:var(--ink);border-radius:6px;padding:8px 12px;font-size:.85rem}
+
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:10px 12px}
+.filters select,.filters input{background:var(--paper);border:1px solid var(--rule);border-radius:7px;padding:7px 10px;min-width:0}
+.filters input{flex:1 1 160px}
+.filters select:focus,.filters input:focus{outline:2px solid var(--omr);outline-offset:1px}
+.btn{background:var(--card);border:1px solid var(--rule);border-radius:7px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--omr)}
+.btn:focus-visible{outline:2px solid var(--omr);outline-offset:2px}
+.updated{color:var(--faint);font-size:.8rem;margin-left:auto}
+
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.kpi small{color:var(--muted);font-size:.8rem;font-weight:600}
+.kpi b{font-size:1.7rem;line-height:1.2}
+.kpi span{color:var(--faint);font-size:.8rem}
+
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel h2{margin:0;font-size:1.02rem;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.panel h2 small{font-weight:400;color:var(--faint);font-size:.8rem}
+
+.bar{height:8px;border-radius:4px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--c)}
+
+.rank{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.rank li{display:grid;grid-template-columns:22px minmax(0,1fr) 46px;gap:10px;align-items:center}
+.rank .no{color:var(--faint);font-size:.8rem;text-align:right}
+.rank .t{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rank .q{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank .q em{font-style:normal;color:var(--c);font-weight:700;margin-right:6px;font-size:.78rem}
+.rank .p{font-weight:700;text-align:right}
+.more{align-self:flex-start;background:none;border:0;color:var(--omr);cursor:pointer;padding:0;font-weight:600;font-size:.85rem}
+
+.areas{display:flex;flex-direction:column;gap:14px}
+.area{display:flex;flex-direction:column;gap:6px}
+.area .top{display:flex;justify-content:space-between;align-items:baseline}
+.area b{color:var(--c)}
+.area .bar{height:12px}
+.area span{color:var(--muted);font-size:.82rem}
+
+.memos{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow:auto}
+.memo{background:var(--paper);border-radius:7px;padding:9px 11px;font-size:.88rem;white-space:pre-wrap;cursor:pointer;border:1px solid transparent}
+.memo:hover{border-color:var(--rule)}
+.memo b{display:block;font-size:.78rem;color:var(--muted);margin-bottom:2px}
+
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th{font-size:.78rem;color:var(--muted);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);white-space:nowrap;cursor:pointer;user-select:none}
+th[aria-sort]::after{content:" ↓";color:var(--omr)}
+th[aria-sort="ascending"]::after{content:" ↑"}
+td{padding:10px;border-bottom:1px solid var(--rule);vertical-align:middle;white-space:nowrap}
+tbody tr{cursor:pointer}
+tbody tr:hover,tbody tr:focus-visible{background:var(--omr-soft);outline:none}
+.who b{display:block}
+.who span{color:var(--faint);font-size:.8rem}
+.mini{display:grid;grid-template-columns:22px 70px;gap:6px;align-items:center}
+.mini b{color:var(--c);text-align:right;font-size:.9rem}
+.tot{display:inline-block;min-width:34px;text-align:center;border-radius:6px;padding:2px 6px;font-weight:700}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--omr);margin-right:6px}
+.empty{color:var(--muted);text-align:center;padding:28px 0}
+
+/* 학생 상세 패널 */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:20}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--card);z-index:21;overflow:auto;
+  border-left:1px solid var(--rule);box-shadow:-12px 0 30px rgba(0,0,0,.12);
+  padding:calc(20px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) 22px;
+  display:flex;flex-direction:column;gap:16px}
+.drawer .head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.drawer h3{margin:0;font-family:var(--display);font-size:1.4rem}
+.drawer .meta{color:var(--muted);font-size:.85rem}
+.close{background:none;border:1px solid var(--rule);border-radius:7px;width:34px;height:34px;cursor:pointer;font-size:1.1rem;line-height:1}
+.d-score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.d-score div{border:1px solid var(--rule);border-top:3px solid var(--c);border-radius:7px;padding:8px 10px}
+.d-score b{color:var(--c);font-size:1.25rem}
+.d-score span{color:var(--muted);font-size:.8rem}
+.d-memo{background:var(--paper);border-radius:8px;padding:12px 14px;white-space:pre-wrap}
+.d-memo small{display:block;color:var(--muted);font-weight:600;font-size:.78rem;margin-bottom:4px}
+.d-sec{display:flex;flex-direction:column;gap:8px}
+.d-sec h4{margin:0;color:var(--c);font-size:.95rem;border-bottom:1px solid var(--rule);padding-bottom:4px}
+.d-item{background:var(--cs);border-radius:7px;padding:9px 12px}
+.d-item b{display:block;font-size:.92rem}
+.d-item span{color:var(--muted);font-size:.82rem}
+.d-none{color:var(--faint);font-size:.85rem}
+
+@media (max-width:860px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div><div class="brand">이태형T <span>국어</span> · 진단 결과</div><div class="sub" id="sub">불러오는 중…</div></div>
+  </header>
+  <div class="demo" id="demo" hidden>미리보기 화면이에요. 아래 학생과 숫자는 모두 가짜 예시예요.</div>
+
+  <div class="filters" role="search">
+    <select id="fAc" aria-label="학원"><option value="">전체 학원</option></select>
+    <select id="fDay" aria-label="요일"><option value="">전체 요일</option></select>
+    <input id="fQ" type="search" placeholder="이름 검색" aria-label="이름 검색">
+    <button class="btn" id="reload">새로고침</button>
+    <span class="updated num" id="updated"></span>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>가장 많이 고른 고민 <small>O를 고른 학생 비율</small></h2>
+      <ol class="rank" id="rank"></ol>
+      <button class="more" id="more"></button>
+    </section>
+    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+      <section class="panel">
+        <h2>영역별 평균 <small>학생 1명이 고른 비율</small></h2>
+        <div class="areas" id="areas"></div>
+      </section>
+      <section class="panel">
+        <h2>학생이 직접 쓴 고민 <small id="memoCnt"></small></h2>
+        <div class="memos" id="memos"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel">
+    <h2>학생별 결과 <small>같은 학생은 가장 최근 결과 · 줄을 누르면 자세히</small></h2>
+    <div class="tbl"><table>
+      <thead><tr>
+        <th data-k="name">이름</th><th data-k="t">최근 제출</th>
+        <th data-k="a0">독서</th><th data-k="a1">문학</th><th data-k="a2">시험 운용</th>
+        <th data-k="total">총 O</th><th data-k="memo">직접 쓴 고민</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+  </section>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-modal="true" role="dialog" aria-labelledby="dName"></aside>
+
+<script>
+const SAMPLE = /*SAMPLE*/null;
+const AREAS=[
+  {name:'독서',key:'read',n:10},{name:'문학',key:'lit',n:11},{name:'시험 운용',key:'exam',n:5}];
+const cv=a=>`--c:var(--c-${a.key});--cs:var(--c-${a.key}-soft)`;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pct=x=>Math.round(x*100)+'%';
+const $=id=>document.getElementById(id);
+const fmt=t=>{const d=new Date(t);return isNaN(d)?'-':`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;};
+
+let DATA=null, students=[], items=[], showAll=false, sortK='t', sortAsc=false;
+
+/* 데이터 → 학생 목록 (같은 이름·학원·요일은 가장 최근 것만) */
+function prepare(d){
+  const h=d.head, col=n=>h.indexOf(n);
+  items=d.items.map(it=>{const m=/^(독서|문학|시험 운용)(\d+)$/.exec(it.label);return {...it, area:AREAS.find(a=>a.name===(m&&m[1]))||AREAS[0], no:m?+m[2]:0};});
+  const labels=items.map(i=>i.label);
+  const g={};
+  d.rows.forEach(r=>{
+    const name=r[col('이름')]; if(!name) return;
+    const s={name:String(name), academy:String(r[col('소속 학원')]||''), day:String(r[col('강의 요일')]||''),
+      t:+r[col('제출 시각')]||0, memo:col('종합 고민')>=0?String(r[col('종합 고민')]||''):'', ans:{}};
+    labels.forEach(l=>{const i=col(l); s.ans[l]=i>=0?r[i]:'';});
+    const k=s.name+'|'+s.academy+'|'+s.day;
+    if(!g[k]) g[k]={...s,tries:1}; else {g[k].tries++; if(s.t>g[k].t) Object.assign(g[k],s);}
+  });
+  students=Object.values(g).map(s=>{
+    s.cnt=AREAS.map(a=>items.filter(i=>i.area===a&&s.ans[i.label]==='O').length);
+    s.total=s.cnt.reduce((x,y)=>x+y,0); return s;});
+  // 필터 목록
+  const fill=(el,vals,all)=>{const cur=el.value;el.innerHTML=`<option value="">${all}</option>`+[...new Set(vals.filter(Boolean))].sort().map(v=>`<option ${v===cur?'selected':''}>${esc(v)}</option>`).join('');};
+  fill($('fAc'),students.map(s=>s.academy),'전체 학원');
+  const order=['월요일','화요일','수요일','목요일','금요일','토요일','일요일'];
+  const days=[...new Set(students.map(s=>s.day).filter(Boolean))].sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+  const curD=$('fDay').value; $('fDay').innerHTML='<option value="">전체 요일</option>'+days.map(v=>`<option ${v===curD?'selected':''}>${esc(v)}</option>`).join('');
+}
+
+function filtered(){
+  const ac=$('fAc').value, day=$('fDay').value, q=$('fQ').value.trim();
+  return students.filter(s=>(!ac||s.academy===ac)&&(!day||s.day===day)&&(!q||s.name.includes(q)));
+}
+
+function render(){
+  const list=filtered(), N=list.length;
+  $('sub').textContent=`학생 ${students.length}명 · 제출 ${DATA.rows.length}건`;
+  $('updated').textContent=`${fmt(DATA.now)} 기준`;
+  // 숫자 4개
+  const avg=N?list.reduce((x,s)=>x+s.total,0)/N:0;
+  const aRatio=AREAS.map((a,j)=>N?list.reduce((x,s)=>x+s.cnt[j],0)/(N*a.n):0);
+  const wi=aRatio.indexOf(Math.max(...aRatio));
+  const memoN=list.filter(s=>s.memo).length;
+  $('kpis').innerHTML=`
+    <div class="kpi"><small>학생</small><b class="num">${N}명</b><span>${N===students.length?'전체':'필터 적용'}</span></div>
+    <div class="kpi"><small>학생당 체크한 고민</small><b class="num">${avg.toFixed(1)}개</b><span>26문항 중</span></div>
+    <div class="kpi" style="${cv(AREAS[wi])}"><small>가장 고민 많은 영역</small><b style="color:var(--c)">${N?AREAS[wi].name:'-'}</b><span>${N?'평균 '+pct(aRatio[wi])+' 체크':''}</span></div>
+    <div class="kpi"><small>직접 쓴 고민</small><b class="num">${memoN}건</b><span>${N?pct(memoN/N)+' 작성':''}</span></div>`;
+  // 문항 순위
+  const st=items.map(it=>({...it,o:list.filter(s=>s.ans[it.label]==='O').length})).map(x=>({...x,r:N?x.o/N:0})).sort((a,b)=>b.r-a.r||a.label.localeCompare(b.label));
+  const shown=showAll?st:st.slice(0,10);
+  $('rank').innerHTML=shown.map((x,i)=>`<li style="${cv(x.area)}" title="${esc(x.q)}">
+    <span class="no num">${i+1}</span>
+    <div class="t"><div class="q"><em>${x.area.name} ${x.no}</em>${esc(x.q)}</div><div class="bar"><i style="width:${x.r*100}%"></i></div></div>
+    <span class="p num">${pct(x.r)}</span></li>`).join('')||'<li class="empty">아직 결과가 없어요</li>';
+  $('more').hidden=st.length<=10; $('more').textContent=showAll?'10개만 보기':`전체 ${st.length}개 보기`;
+  // 영역 평균
+  $('areas').innerHTML=AREAS.map((a,j)=>`<div class="area" style="${cv(a)}"><div class="top"><b>${a.name}</b><span class="num">${pct(aRatio[j])} · 평균 ${(N?list.reduce((x,s)=>x+s.cnt[j],0)/N:0).toFixed(1)} / ${a.n}개</span></div><div class="bar"><i style="width:${aRatio[j]*100}%"></i></div></div>`).join('');
+  // 직접 쓴 고민
+  const ms=list.filter(s=>s.memo).sort((a,b)=>b.t-a.t);
+  $('memoCnt').textContent=ms.length?`${ms.length}건`:'';
+  $('memos').innerHTML=ms.map(s=>`<div class="memo" data-k="${esc(key(s))}" tabindex="0"><b>${esc(s.name)} · ${esc(s.academy||'학원 미입력')}</b>${esc(s.memo)}</div>`).join('')||'<div class="d-none">아직 없어요</div>';
+  // 학생 표
+  const val=s=>sortK==='a0'?s.cnt[0]:sortK==='a1'?s.cnt[1]:sortK==='a2'?s.cnt[2]:sortK==='memo'?(s.memo?1:0):s[sortK];
+  const rows=[...list].sort((a,b)=>{const x=val(a),y=val(b);return (x>y?1:x<y?-1:0)*(sortAsc?1:-1);});
+  document.querySelectorAll('th').forEach(th=>{th.removeAttribute('aria-sort'); if(th.dataset.k===sortK) th.setAttribute('aria-sort',sortAsc?'ascending':'descending');});
+  $('tbody').innerHTML=rows.map(s=>`<tr tabindex="0" data-k="${esc(key(s))}">
+    <td class="who"><b>${esc(s.name)}</b><span>${esc([s.academy,s.day].filter(Boolean).join(' · ')||'학원·요일 미입력')}${s.tries>1?` · ${s.tries}회`:''}</span></td>
+    <td class="num">${fmt(s.t)}</td>
+    ${AREAS.map((a,j)=>`<td style="${cv(a)}"><div class="mini"><b class="num">${s.cnt[j]}</b><div class="bar"><i style="width:${s.cnt[j]/a.n*100}%"></i></div></div></td>`).join('')}
+    <td><span class="tot num" style="background:color-mix(in srgb, var(--hot) ${Math.round(s.total/26*100)}%, transparent)">${s.total}</span></td>
+    <td>${s.memo?'<span class="dot"></span>작성':'<span style="color:var(--faint)">-</span>'}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">조건에 맞는 학생이 없어요</td></tr>';
+}
+const key=s=>s.name+'|'+s.academy+'|'+s.day;
+
+function openStudent(k){
+  const s=students.find(x=>key(x)===k); if(!s) return;
+  const d=$('drawer');
+  d.innerHTML=`<div class="head"><div><h3 id="dName">${esc(s.name)}</h3><div class="meta">${esc([s.academy,s.day].filter(Boolean).join(' · ')||'학원·요일 미입력')} · ${fmt(s.t)} 제출${s.tries>1?` · ${s.tries}회 응시`:''}</div></div><button class="close" id="dClose" aria-label="닫기">×</button></div>
+    <div class="d-score">${AREAS.map((a,j)=>`<div style="${cv(a)}"><span>${a.name}</span><br><b class="num">${s.cnt[j]}</b><span> / ${a.n}</span></div>`).join('')}</div>
+    ${s.memo?`<div class="d-memo"><small>직접 쓴 고민</small>${esc(s.memo)}</div>`:''}
+    ${AREAS.map(a=>{const its=items.filter(i=>i.area===a&&s.ans[i.label]==='O');return `<div class="d-sec" style="${cv(a)}"><h4>${a.name} · 고른 고민 ${its.length}개</h4>${its.length?its.map(i=>`<div class="d-item"><b>${a.name} ${i.no}. ${esc(i.q)}</b><span>→ ${esc(i.key)}</span></div>`).join(''):'<div class="d-none">고른 고민 없음</div>'}</div>`;}).join('')}`;
+  d.hidden=false; $('scrim').hidden=false; $('dClose').focus();
+  $('dClose').onclick=closeStudent;
+}
+function closeStudent(){ $('drawer').hidden=true; $('scrim').hidden=true; }
+
+const API = "https://script.google.com/macros/s/AKfycbxsvXk0ymhfbVNWKAqwCKFdEA2CudVyaBXX8FKUV2Aw6QUXmZgKkLcuM2N7Uz2wtayC/exec";
+const linkKey=()=>{const m=/k=([A-Za-z0-9]+)/.exec(location.hash);return m?m[1]:'';};
+function load(){
+  $('reload').disabled=true;
+  const done=d=>{DATA=d; prepare(d); render(); $('reload').disabled=false;};
+  const fail=msg=>{$('sub').textContent=msg; $('reload').disabled=false;};
+  if(API){
+    const k=linkKey();
+    if(!k) return fail('전용 링크로 열어 주세요.');
+    fetch(API+'?k='+encodeURIComponent(k)).then(r=>r.json())
+      .then(d=>{ if(!d.ok) throw new Error(d.error||'불러오기 실패'); done(d); })
+      .catch(e=>fail('불러오지 못했어요: '+e.message));
+  } else if(window.google&&google.script&&google.script.run){
+    google.script.run.withSuccessHandler(done).withFailureHandler(e=>fail('불러오지 못했어요: '+(e&&e.message||e))).getData();
+  } else if(SAMPLE){ $('demo').hidden=false; done({...SAMPLE, now:Date.now()}); }
+  else fail('데이터를 불러올 수 없어요.');
+}
+
+['fAc','fDay'].forEach(id=>$(id).onchange=render);
+$('fQ').oninput=render;
+$('reload').onclick=load;
+window.addEventListener('hashchange',load);
+$('more').onclick=()=>{showAll=!showAll;render();};
+document.querySelector('thead').onclick=e=>{const th=e.target.closest('th');if(!th)return;
+  if(sortK===th.dataset.k) sortAsc=!sortAsc; else {sortK=th.dataset.k; sortAsc=th.dataset.k==='name';} render();};
+const pick=e=>{const el=e.target.closest('[data-k]'); if(el&&el.closest('#tbody,#memos')) openStudent(el.dataset.k);};
+$('tbody').onclick=pick; $('memos').onclick=pick;
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeStudent();
+  if(e.key==='Enter'&&e.target.closest&&e.target.closest('#tbody tr,.memo')) pick(e);});
+$('scrim').onclick=closeStudent;
+setInterval(()=>{ if((API||(window.google&&google.script))&&document.visibilityState==='visible'&&$('drawer').hidden) load(); },60000);
+load();
+</script>
+</body>
+</html>
